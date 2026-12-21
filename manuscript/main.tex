@@ -1,0 +1,713 @@
+%  MDPI LaTeX template (ACS citation style, 2027 version) -- journal: Systems
+\documentclass[systems,article,submit,moreauthors]{Definitions/mdpi}
+
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\MSidnumber{0}
+\pubvolume{1}
+\articlenumber{0}
+\pubyear{2027}
+\copyrightyear{2027}
+\datereceived{}
+\datedecision{ }
+\dateaccepted{}
+\datepublished{}
+
+%=================================================================
+\Title{A Governance Framework for Temporally Rigorous GPA Prediction: Leakage Audits, Distribution Monitoring, and Real-Data Replication}
+
+\newcommand{\orcidauthorB}{0009-0009-2633-3341}
+
+\Author{Abdullah Muzil Alharbi \authormark{1} and Aymen Ochi \authormark{2,*}\orcidB{}}
+
+\AuthorNames{Abdullah Muzil Alharbi and Aymen Ochi}
+
+\address{%
+\affiliation{1}{College of Education, University of Hafr Al Batin, Hafr Al Batin 31991, Saudi Arabia; amharbi@uhb.edu.sa}
+\affiliation{2}{College of Computer Science and Engineering, University of Hafr Al Batin, Hafr Al Batin 31991, Saudi Arabia; amochi@uhb.edu.sa}}
+
+\corres{Correspondence: amochi@uhb.edu.sa}
+
+\abstract{Predictive models of grade point average (GPA) can support academic advising, but data leakage and weak baselines can overstate their usefulness. We propose and evaluate a governance system that links eight temporal-integrity controls to accountable roles, chronological evaluation, distribution monitoring and release decisions. Model specifications and decision rules were fixed before analysing authorized administrative records from the University of Hafr AlBatin (10,740 student-terms; 2538 students). In the most recent term (1308 students), earlier-term-selected XGBoost reached R\textsuperscript{2} = 0.459 and a root mean squared error of 0.667; its pre-specified advantage over the mean of earlier semester GPAs was small (difference $-$0.036; 95\% interval $-$0.071 to $-$0.001), an advantage over the last semester GPA was not established, and all models failed in a structurally different summer term. Applying the same audit protocol to 24,167 public Open University Learning Analytics Dataset (OULAD) assessment outcomes, a prohibited aggregate containing the target raised apparent R\textsuperscript{2} from 0.321 to 0.475, whereas future exposure without the target did not produce a reliable gain. Provenance checks therefore detect invalid inputs that accuracy alone may not reveal. The framework makes evidence boundaries explicit but does not establish prospective performance, fairness or educational benefit.}
+
+\keyword{GPA prediction; data leakage; temporal validation; socio-technical systems; governance; learning analytics; concept drift; decision support}
+
+\addhighlights{%
+\minisec{How does this work link to systems science (practice, theory and/or methodology)?}
+\begin{itemize}[nosep]
+\item It models institutional GPA prediction as a socio-technical system in which integrity controls, accountable roles, evidence gates and term-level monitoring jointly determine release decisions.
+\item It provides a reproducible audit methodology that tests the system's components (provenance controls) and decision rules (pre-specified comparisons with simple references) on real records.
+\end{itemize}
+\minisec{What are the main findings and/or the implications of the main findings?}
+\begin{itemize}[nosep]
+\item Provenance checks detect prohibited inputs even when they do not reliably raise accuracy; a target-containing aggregate raised apparent R\textsuperscript{2} from 0.321 to 0.475.
+\item Under specifications fixed in advance, a selected model only narrowly outperformed one historical reference, not another, and failed in a summer term, so release should depend on evidence gates and monitoring rather than headline accuracy.
+\end{itemize}
+}
+
+%=================================================================
+\begin{document}
+
+\section{Introduction}
+
+Educational prediction combines a statistical task with an institutional decision process. A GPA forecast may influence advising priorities, allocation of support, or a student's perception of academic ability. Institutions therefore need evidence that predictors were available at decision time, that evaluation outcomes were observed, and that model outputs can be interpreted and challenged. Reviews of academic-success prediction describe substantial variation in outcomes, predictors, and analytical choices \cite{ref1,ref2,ref3}. Such differences limit comparisons between headline scores.
+
+
+Leakage threatens this evidence chain. A feature may contain the outcome directly, or later information may enter an earlier forecast through aggregation, selection, or preprocessing. Kapoor and Narayanan describe leakage as a broad reproducibility concern \cite{ref4}, while Sasse et al. distinguish mechanisms requiring different safeguards \cite{ref5}. Detecting one mechanism does not establish the magnitude of every other mechanism.
+
+
+The objective of this study is to develop a governance framework for temporally rigorous GPA prediction, integrating leakage prevention, temporal validation, drift monitoring, and responsible deployment. Its main case study concerns prediction of current-term GPA from prior-term administrative histories at the University of Hafr AlBatin (UHB). A complementary OULAD assessment-score study applies the same audit protocol to public records from a different institution and a different prediction task; it is neither a replication of the UHB prediction task nor an external validation or transfer of a GPA predictor. No advising intervention is evaluated, and no improvement in retention or student welfare is inferred from predictive accuracy alone.
+
+
+From a systems perspective, institutional prediction is a socio-technical system in which data pipelines, models, people and decision rules interact, and in which the acceptability of the whole depends on how these parts are engineered together \cite{refST}. We therefore describe the framework as a system with four elements: temporal-integrity controls (components), accountable roles (actors), evidence gates (decision rules) and term-level monitoring (feedback). A failure in one element, such as a leaked predictor or a missing reference model, can propagate to a release decision even when the model component appears accurate. The empirical analyses below test the components and the decision rules; the effect of the whole system on institutional practice is not evaluated.
+
+
+Three questions organize the study. RQ1: What evidence should an institution require to audit temporal integrity and outcome availability? RQ2: How do complex and simple models compare under a consistent temporal protocol, and how stable are their rankings? RQ3: How should leakage and distribution-monitoring evidence inform permission to release, monitor, or retrain a system?
+
+
+The study contributes evidence at three connected levels. At the prediction level, it evaluates fixed and earlier-data-selected models against historical GPA references over four forward origins under specifications frozen before analysis, uses paired student-resampling uncertainty, and separates graded terms from terms without registered hours. At the provenance level, it rebuilds the source histories of 24,167 OULAD evaluation records and measures how separately identified future and target exposure change apparent accuracy while holding the evaluation task and model specification fixed. At the governance level, it assigns eight integrity controls to accountable roles and links each release decision to the evidence still required.
+
+
+Several supporting analyses make these comparisons inspectable: cohort-coverage accounting; actual-record random-partition and future-training sensitivities; earlier-grade availability assumptions evaluated at three delays; extrapolation diagnostics; repeated-student distribution summaries; and archived code, aggregate outputs and figure provenance. All model and context results are retained. These are components of an auditable evaluation, not separate claims that established validation procedures or the learning algorithms are new.
+
+
+\section{Related work and positioning}
+
+\subsection{Prediction and temporal evaluation}
+
+Academic-performance prediction includes course grades, semester GPA, cumulative GPA, dropout, and degree completion. Differences in target, horizon, population, and feature availability can explain differences in reported scores. Alyahyan and Dustegor emphasize defining the task and selecting appropriate data and methods \cite{ref1}. We consequently compare methods on the same students and target period rather than rank our R\textsuperscript{2} against unlike tasks.
+
+
+Diekuu et al. investigate next-term performance using semester histories from a university in Ghana \cite{ref6}. Zhang et al. combine course scores with psychological evaluations to predict GPA levels \cite{ref7}. Waheed et al. examine academic-performance classification using virtual-learning-environment records and deep learning \cite{ref8}. These studies illustrate different prediction targets and information sets. Classification scores for GPA levels or academic outcomes cannot be ranked directly against continuous next-term GPA regression. A reported accuracy alone does not establish leakage. The present study evaluates specified temporal controls and baseline comparisons rather than proposing a new prediction algorithm.
+
+
+Rolling-origin evaluation trains on earlier observations and assesses a later period \cite{ref9,ref10}. In student panels, forecasting a later term for an already observed student differs from predicting for a new entrant. Identity overlap across periods is compatible with the former task when historical predictors respect their availability boundary. It does not establish performance for unseen students, and student identifiers must not be model inputs.
+
+
+\subsection{Leakage and contemporary educational benchmarking}
+
+Leakage taxonomies motivate checks on target exposure, chronology, preprocessing, and model selection \cite{ref4,ref5,ref11}. Recent educational benchmarking also emphasizes duplicate-aware partitions, training-only tuning, and strong simpler-model comparisons \cite{ref12}. Recent temporally validated grade-prediction research explores specialized models in distinct educational datasets \cite{ref13}. Those studies motivate contextual validation; their targets and protocols should not be treated as identical to next-term GPA.
+
+
+Recent decision-oriented educational benchmarks also connect training-contained preprocessing with error review and governance boundaries \cite{ref14}. Our empirical focus is chronological GPA evaluation and provenance controls that separately expose future work and the target on unchanged assessment cohorts. The distinction concerns the evidence tested and the forecasting setting; it does not establish that governance-aware benchmarking itself is new.
+
+
+Our study does not infer that another paper's higher accuracy proves leakage. It quantifies sensitivity to evaluation protocols using only observed records and specifies controls for other leakage mechanisms. The eight-point protocol is an operational synthesis of established principles, not a claim that temporal splitting or training-only preprocessing is newly invented.
+
+
+\subsection{Distribution change and governance}
+
+Concept drift concerns change in the predictive relationship, whereas marginal feature or target distributions may change without the same conditional change \cite{ref15,ref16}. Both merit monitoring, but evidence must be labeled accurately. The univariate checks here characterize marginal heterogeneity; they do not independently establish conditional concept drift.
+
+
+Lu et al. distinguish drift detection, understanding and adaptation \cite{ref16}. Kustitskaya et al. examine two deployed learning-success models over three academic years and report different degrees of distribution change and model degradation \cite{ref17}. Their case study supports context-specific monitoring, not a universal model-expiry interval. Ensemble methods for evolving streams offer adaptation strategies \cite{ref18}, but the present analysis uses batch models and retrospective checks; it does not evaluate an online drift detector or adaptive ensemble.
+
+
+The governance contribution specifies how observations should affect decisions: permit analysis, withhold a performance claim, investigate provenance, or defer deployment. Ethical learning-analytics research connects privacy, accountability and the conditions of data use to institutional decisions \cite{ref19,ref20}. Fairness and oversight are proposed controls requiring subsequent implementation and evaluation.
+
+
+\section{Materials and Methods}
+
+\subsection{Case study and data lineage}
+
+The UHB analysis uses administrative academic records provided by the Deanship of Admission and Registration on 19 October 2026, following approval of the research data request by the Data Management Office, for the present research project (joint letter dated 19 November 2026). The records concern students of the College of Applied Medical Sciences and the Applied College and cover semester codes 2191 (first semester of 2018--2019) to 2242 (second semester of 2024--2025). They contain coded student identifiers, semester, academic programme, academic level, registered credit hours, points, semester GPA and cumulative GPA: 16,890 student-term rows for 3,031 students and 30 programme codes, with no duplicated student-term keys. The panel used here is constructed from these records by the released code under rules written and frozen before any model was fitted to them (Section 3.4). A complete code-to-calendar crosswalk was not supplied, so analyses retain the recorded semester codes.
+
+
+An observed term is a row with registered hours greater than zero; the 3,229 rows with zero registered hours carry no term grades and are neither targets nor history. The target is the semester GPA of an observed term t (TARGET\_GPA). Predictors use information through the student's last earlier observed term; a gap in enrolment means this need not be the immediately preceding calendar semester. Each student's first observed term provides history but is not a target, so the panel does not describe first-term students. The resulting panel contains 10,740 student-terms for 2,538 students across 17 semester codes (2192--2242).
+
+
+Observed-term zero GPAs (387 targets, 40 in 2242) are retained because they may represent valid failing outcomes; a sensitivity analysis excludes zero targets from training and evaluation. Zero semantics, incomplete-grade codes and repeat-grade rules require data-owner confirmation. Points divided by registered hours differ from semester GPA by more than 0.01 in 607 observed rows, consistent with courses excluded from GPA; the exact rule was not supplied.
+
+
+All 30 programme codes are retained; programme-specific interpretation and representativeness beyond the two source colleges remain unverified. GPA values range from 0 to 4; the formal institutional scale and any historical normalisation remain unverified.
+
+
+The primary evaluation uses term 2242 (1,308 students), with 9,432 training rows from earlier terms. Historical identity overlap is allowed because the task concerns students with prior records. Student identifiers are excluded from predictors. Extraction timestamps, historical field availability and incomplete-grade codes were not supplied. These limitations prevent independent verification of historical availability and prospective forecast timing.
+
+
+\subsection{Eight-point governance audit}
+
+A control is satisfied by evidence, not a checklist label alone. Lagged predictors are computed by the released code directly from the supplied records. This cannot establish source availability timestamps or exclude backfilled historical revisions in the institutional system.
+
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{Governance controls and required release evidence.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Control} & \textbf{Accountable role} & \textbf{Required evidence} \\
+\midrule
+Temporal ordering & Analyst & Frozen term indices; training precedes each evaluated term. \\
+Feature validity & Data steward and analyst & Field definitions and availability times preceding the outcome boundary. \\
+Future isolation & Analyst & Lag provenance; no same-term outcome or future aggregation in predictors. \\
+Preprocessing isolation & Analyst & Numeric transformations fitted within each training window. \\
+Encoding isolation & Analyst & Training-only category vocabulary and unseen-category policy. \\
+Model-selection isolation & Research lead & Initial fixed benchmarks; subsequent selection within earlier-data inner folds. \\
+Training-stop isolation & Analyst & Fixed estimator count here; future early stopping inside training validation. \\
+Outcome and release isolation & Data owner and governance lead & Finalized outcomes before scoring; forecast archive and access approval before release. \\
+\bottomrule\end{tabularx}\end{table}
+
+The analysis verifies uniqueness, chronology of partitions, exclusion of terms without registered hours, and training-only transformation. Source provenance and institutional release gates require documentary evidence and are not asserted as completed.
+
+
+\subsection{Features and model specifications}
+
+Scenario A uses prior cumulative GPA, registered credit hours in the previous observed term (UNT\_PRGRSS\_PREV), number of previous observed terms, cumulative-GPA change over up to three historical observations, and change rate since the first historical observation. Prior academic programme and level are categorical predictors. Scenario B adds points per registered hour in the previous observed term (GRD\_PTS\_PREV). These definitions follow the earlier specification of this study and were frozen before analysis. Source-system timestamps, aggregation rules, and grade-point weighting remain provenance checks.
+
+
+Numeric features are standardized on training only. Categorical features use one-hot encoding, with the first level dropped and unseen categories ignored. The prepared numeric inputs are finite; no numeric imputation is required. Preprocessing is independently refitted at each origin.
+
+
+The model families are gradient-boosted trees implemented with XGBoost \cite{ref21} and regularized linear regression using Ridge \cite{ref22}. XGBoost uses 100 trees, maximum depth 6, learning rate 0.1, row and column subsampling of 0.8, seed 42, and two processing threads. Ridge uses alpha = 1. Ordinary linear regression shares the Scenario A predictors. Other baselines use prior cumulative GPA, the training target mean, and the training programme-specific target mean with global fallback. The prior-cumulative-GPA baseline is explicitly distinguished from persistence of prior semester CUR\_GPA.
+
+
+These configurations define the fixed benchmark, without tuning or early stopping. They, the bounded selection grid of Section 3.8 and all evaluation rules were developed on an earlier prepared panel and written into a dated protocol before any model was fitted to the present records. Before freezing, only row counts, zero counts and term-level mean GPA of these records had been inspected. The evaluation is therefore pre-specified for this cohort, although it is not an externally registered study and the evaluated periods are historical.
+
+
+\subsection{Temporal evaluation and uncertainty}
+
+We report the coefficient of determination (R\textsuperscript{2}), root mean squared error (RMSE) and mean absolute error (MAE) on term 2242. Percentile 95\% confidence intervals (CIs) use 2,000 bootstrap samples of the 1,308 evaluation students, seed 20261024. Targets and all model predictions use identical sampled indices. Resampling students rather than individual outcomes follows the cluster-bootstrap principle of preserving observations within a sampled cluster; its consistency depends on the assumed cluster model \cite{ref23}. Each student has one row in this term. Intervals describe evaluation-sample uncertainty conditional on the trained model and observed term; they do not include retraining, model selection, or uncertainty across future terms.
+
+
+The single pre-specified primary comparison is the RMSE of selected XGBoost minus that of the historical-semester-mean reference in 2242; an advantage is called established only if its paired interval lies entirely below zero. Other paired differences, including fixed Scenario A against Ridge, prior cumulative GPA and Scenario B, are exploratory and not multiplicity-adjusted. We report intervals for differences rather than use overlap between separate model intervals as a significance test.
+
+
+Expanding-window evaluation uses the four most recent origins, 2232, 2235, 2241 and 2242, training on every earlier available record. Term 2235 is a summer term. Feature sets and configurations remain identical for each model across origins. Overlapping training windows and repeated students mean fold scores are not independent replications.
+
+
+\subsection{Real-data protocol and temporal-exposure sensitivity}
+
+Two sensitivity designs use only the 9,432 pre-2242 observed records; no synthetic students, outcomes, or target-proxy features are generated. First, ten random partitions (seeds 100-109) use 1,308 evaluation records, matching the principal evaluation size. Scenario A preprocessing is fitted on each training partition. These random partitions answer a different question from forecasting an unseen term, so their score differences are descriptive rather than an unbiased estimate of leakage inflation.
+
+
+Second, for each fixed evaluation term 2232, 2235 and 2241, five alternative training sets (seeds 200-204) are sampled without replacement from the pre-2242 observed records outside that evaluation term. Each has the same size as its chronological reference training set, but may include later terms. Because no later pre-2242 records exist for 2241, that origin is uninformative and is not interpreted. Evaluation students and outcomes, model configuration, and training-only preprocessing are unchanged. This deliberate temporal-exposure stress test violates the historical prediction boundary and is never used as a valid deployment estimate. It exchanges some past records for future records; therefore changes reflect future exposure together with training composition, not a pure causal effect of timing alone. Seed ranges summarize protocol sensitivity and are not confidence intervals.
+
+
+\subsection{Distribution monitoring}
+
+For the 17 observed periods, we summarize GPA means and standard deviations. Kendall's tau characterizes ordering of period means, and median-centred Levene statistics characterize between-period variance heterogeneity. Nominal p-values are exploratory: students repeat across groups, period means may be serially dependent, and several variables are examined. Neither causal explanations nor monotonic variance growth are inferred from these tests alone.
+
+
+Predictions are not clipped in the primary analysis; clipping to the working 0-4 range is a separately labelled sensitivity. Observing no GPA above 4 does not by itself establish the formal institutional grading scale.
+
+
+\subsection{External application of the audit protocol to real OULAD assessment records}
+
+The external component tests whether the governance protocol can be implemented using public records from a second institution; it does not externally validate the UHB GPA model. OULAD version 1 supplies real assessment schedules, submissions, registrations and presentation lengths \cite{ref24,ref25}. We use only assessments.csv, studentAssessment.csv, studentRegistration.csv and courses.csv, verifying their SHA-256 digests against the official-source manifest. No synthetic students, outcomes or target-proxy features are used. A dated local protocol was written before external fitting, following schema inspection; this is not an externally registered study.
+
+
+The target is the recorded 0-100 score of a future tutor-marked assessment (TMA), not final module success or GPA. Eligible target deadlines are at least course day 60. The forecast origin is 14 days before the scheduled deadline. Registration must be known and strictly before the origin, with no recorded withdrawal strictly before it. Work already submitted before the origin is excluded. Evaluation requires an observed finite score and a submission on or after the origin; banked targets are excluded. Unsubmitted or missing work is never assigned an invented zero. This defines prediction conditional on later recorded submission and score availability, rather than performance for every eligible student. Unknown withdrawal timing remains unresolved.
+
+
+The primary score-free analysis excludes historical assessment grades. Its predictors comprise the target's scheduled day, TMA ordinal and weight; presentation length; registration timing; prior due/submitted/missing-assessment counts; submission recency; mean lateness; and on-time proportion. Histories concern the same student and presentation, exclude the target independently of its submission date, and require an earlier scheduled assessment with submission strictly before the origin. This rule is conservative: submissions made before the origin for assessments scheduled after the target are not used (affecting 4,823 evaluation rows). Missing counts represent absence of an observed submission, not a zero grade. Undefined timing summaries remain missing and are imputed on training only. The primary predictors exclude historical grades, virtual learning environment (VLE) clickstream, Index of Multiple Deprivation (IMD), demographic attributes, final module result, future withdrawal time, student identifiers and target submission time. Registration day is a predictor as well as an eligibility field; withdrawal timing is used only to determine eligibility from records preceding the forecast origin.
+
+
+Each outer context pairs a module's 2013 presentation with its 2014 presentation of the same B/J season, yielding nine matched contexts. Learner coefficients and trees are fitted separately for each context. The post hoc selection in Section 3.8 pools earlier-cohort inner-validation errors across contexts to choose hyperparameters. Training students occurring in that context's evaluation rows are removed. Presentation lengths and the observed training-target submission dates precede the following annual cohort; exact grade-release timestamps are unavailable, so this does not independently verify when every training label was published. We avoid combining 2013J with the potentially overlapping 2014B cohort. Within each context-specific fit, overlap between training and evaluation students is zero. This is not a claim of globally disjoint student sets across different context-specific models.
+
+
+Ridge and XGBoost retain the fixed configurations of Section 3.3, with median imputation, missing indicators and standardization fitted on training only. No 2014 outcome is used for tuning. Baselines predict the global training mean or training mean by target TMA ordinal, with global fallback. Metrics are reported for every context and pooled across all out-of-cohort assessment predictions. Pooled scores weight assessment records and can reflect differences between contexts; they must be read alongside context-specific scores. Student-cluster percentile bootstrap intervals use 2,000 draws and common student resamples across models, retaining all evaluation assessments and contexts of a sampled student. They condition on these nine contexts and fixed models, not a population of future courses.
+
+
+A separate availability sensitivity adds the count, mean, latest value and standard deviation of earlier recorded scores. A score is admitted only if both its earlier deadline and submission precede the forecast origin by more than an assumed 7, 14 or 28 days. These delays are hypotheses, not observed marking times. All three are reported without choosing a best delay, and cannot certify absence of grade-availability leakage. The score-free analysis is the reference when actual release times are unknown. These eligible histories exclude the current target; the deliberately invalid controls described in Section 3.8 are analysed separately.
+
+
+The external component replicates the governance protocol on an assessment-score task; it does not claim to introduce OULAD score prediction as a new task.
+
+
+\subsection{Model selection, historical baselines and provenance controls}
+
+For UHB, the selection grid and historical references below were specified before the present records were analysed. For OULAD, the expanded analyses were specified after the fixed-configuration results had been inspected; they are exploratory post hoc extensions, not a recovery of an untouched test set, although parameter selection uses earlier development outcomes only. This distinguishes partition-level isolation from the stronger independence that prior inspection compromises \cite{ref27}. Neither candidate grid was expanded after seeing evaluation results.
+
+
+For UHB, each of the four outer origins uses the last three earlier periods as inner expanding validation, requiring at least 500 fitting rows and 20 validation rows. Sixteen candidate configurations combine scenarios A/B with Ridge alpha in \{0.1,1,10,100,1000\}, or three XGBoost configurations: the original specification and depth-3/depth-2 models with learning rate 0.05, 100 trees, L2 penalty 10 and minimum child weight 10. Subsampling remains 0.8 and seed 42. Each family is selected on pooled inner RMSE and refitted using only periods before the corresponding outer origin. The past-student forecasting task permits identity overlap across periods; identifiers are not predictors. The fixed models are retained as benchmarks.
+
+
+Two UHB references use only earlier observed semester GPAs of the same student, including the first observed term: the last observed semester GPA and the mean of all earlier observed semester GPAs. Every evaluated row has at least one such value, so no fallback is needed. An initial implementation computed these references within the target panel only, omitting first observed terms and falling back to prior cumulative GPA; it was corrected to the protocol definition before interpretation, and both versions are archived.
+
+
+For OULAD, a fixed random 20\% student subset within 2013 is reserved for inner validation. Each context's last two eligible assessment deadlines are validation origins. Fitting uses other students' earlier target deadlines and requires max(deadline, submission day) + 14 < validation origin for training labels. All 18 planned inner folds satisfy the sample-size rules. The 14-day maturity buffer is an assumption because marking timestamps are absent. The bounded grid has eight Ridge configurations (alpha 1,10,100,1000 with full or submission-only predictors) and the same three XGBoost configurations. Submission-only removes target day, ordinal, weight and presentation length; it is a documented stability sensitivity. The winning configuration per family and score-availability variant is chosen on pooled 2013 inner RMSE across contexts, then refitted independently within each context. No 2014 target is used to choose parameters, but the post hoc design caveat remains.
+
+
+The OULAD grade-based comparisons add historical-mean and latest-grade baselines under the same 7-, 14- and 28-day availability assumptions, falling back to the training-ordinal mean when no prior grade qualifies. We report every model-delay combination. Raw predictions are primary; clipping to 0-100 for OULAD or the working 0-4 range for UHB is a separately labeled sensitivity, not a means to hide extrapolation. The formal UHB scale must be confirmed rather than inferred from the observed maximum. Fixed-model diagnostics quantify feature support shifts, numerical rank, coefficient contributions and predictions outside 0-100. Reproduction of the original fixed predictions is checked before interpreting changes.
+
+
+To test concrete provenance controls, two deliberately invalid XGBoost inputs summarize actual full-presentation grades: one excludes the current target but admits later work; the other includes both current and later work. No student or grade is invented. Target values, outer cohorts and model configuration remain fixed. These are prohibited retrospective aggregates, not deployable predictors. We count source records violating the origin and target-exclusion rules, compare performance with the fixed conditional 14-day history, and report paired differences. These controls demonstrate mechanisms within this benchmark, not how often leakage occurs in published studies or the novelty of target-leakage detection.
+
+
+UHB inspection additionally checks that each cumulative-GPA update lies between the preceding cumulative and current semester GPA; repeat-grade policies could invalidate that simple expectation, so deviations would be review flags. These are internal consistency checks and cannot establish source timestamps, weighting semantics or historical availability. For recent-period distribution monitoring, student-cluster bootstrap intervals replace independence-based variance-test claims: all six mean/SD contrasts among the four recent periods are exported as exploratory pointwise intervals. They do not identify conditional concept drift, policy effects or a population of future semesters.
+
+
+Intervals condition on the selected configurations and predictions, not their selection or retraining. The archive retains every bounded-grid candidate and failed result.
+
+
+\subsection{Use of generative artificial intelligence}
+
+OpenAI Codex and Anthropic Claude were used to assist with code inspection, preparation and verification of the analysis scripts, an independent reproduction audit of the reported results, reference checking, and language editing of the manuscript. The study design, analysis protocol and interpretation were reviewed and approved by the authors. All results are computed from the recorded UHB and OULAD data, and all figures are generated by plotting code from these results; no generative image model was used and no data or observations were generated by these tools. The authors reviewed all code, analyses, references and text, and take full responsibility for the content of the manuscript.
+
+\section{Results}
+
+\subsection{Fixed-configuration benchmark}
+
+Table 2 reports the fixed specifications in term 2242. XGBoost A and XGBoost B have the highest R\textsuperscript{2}. XGBoost A's RMSE is 0.051 GPA points lower than prior cumulative GPA, while its differences from Ridge and Scenario B are not established (Table 3). These differences do not establish the educational benefit of acting on predictions.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{STRM 2242, n = 1,308; fixed configurations; conditional 95\% percentile bootstrap intervals.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Model} & \textbf{R\textsuperscript{2} [95\% CI]} & \textbf{RMSE [95\% CI]} & \textbf{MAE} \\
+\midrule
+XGBoost A & 0.478 [0.431, 0.520] & 0.656 [0.622, 0.692] & 0.482 \\
+XGBoost B & 0.485 [0.439, 0.530] & 0.651 [0.616, 0.688] & 0.477 \\
+Ridge & 0.458 [0.416, 0.496] & 0.668 [0.635, 0.700] & 0.517 \\
+Linear regression & 0.452 [0.409, 0.490] & 0.672 [0.639, 0.704] & 0.521 \\
+Prior cumulative GPA & 0.393 [0.332, 0.449] & 0.707 [0.677, 0.737] & 0.554 \\
+Programme mean & 0.154 [0.094, 0.208] & 0.834 [0.799, 0.872] & 0.653 \\
+Training mean & -0.008 [-0.019, -0.002] & 0.911 [0.868, 0.954] & 0.718 \\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{figure}[H]
+\includegraphics[width=0.9\textwidth]{figures/figure1.png}
+\caption{Fixed-configuration UHB evaluation in term 2242 (1,308 students): R\textsuperscript{2} with 95\% percentile intervals from 2,000 paired student bootstrap samples.}
+\label{fig1}
+\end{figure}
+
+\subsection{Paired comparisons and the added grade-points feature}
+
+The paired interval for A minus prior cumulative GPA excludes zero, conditional on this term and fixed models. The intervals comparing A with Ridge and with Scenario B include zero, so neither an advantage over Ridge nor an effect of adding points per hour is established. This conclusion is based on paired differences, not the overlap of separate confidence intervals.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{Exploratory paired differences for fixed XGBoost A on the same 2242 evaluation students.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Comparator} & \textbf{Delta R\textsuperscript{2}} & \textbf{Paired 95\% CI} & \textbf{Delta RMSE} & \textbf{Paired 95\% CI} \\
+\midrule
+Ridge & 0.020 & [-0.008, 0.046] & -0.012 & [-0.029, 0.005] \\
+Prior cumulative GPA & 0.085 & [0.035, 0.138] & -0.051 & [-0.081, -0.022] \\
+XGBoost B & -0.008 & [-0.026, 0.009] & 0.005 & [-0.006, 0.016] \\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection{Fixed-configuration rolling-origin validation}
+
+Ridge outperforms XGBoost A in 2232, 2235 and 2241; A performs better in 2242. Prior cumulative GPA also exceeds A in 2232 and 2241. The evidence does not establish a universally superior model. In the summer term 2235 every fixed model and reference has negative R\textsuperscript{2}: its mean semester GPA (3.565) is far above that of the neighbouring regular terms, and models trained mainly on regular terms do not transfer to it. This is the clearest reason in these data for term-level monitoring before any release.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{Identical fixed specifications at each expanding-window origin.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Term} & \textbf{Training n} & \textbf{Evaluation n} & \textbf{XGBoost A R\textsuperscript{2}} & \textbf{Ridge R\textsuperscript{2}} & \textbf{Prior cumulative GPA R\textsuperscript{2}} \\
+\midrule
+2232 & 6,693 & 1,222 & 0.391 & 0.497 & 0.435 \\
+2235 & 7,915 & 575 & -0.687 & -0.647 & -1.827 \\
+2241 & 8,490 & 942 & 0.361 & 0.428 & 0.387 \\
+2242 & 9,432 & 1,308 & 0.478 & 0.458 & 0.393 \\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{figure}[H]
+\includegraphics[width=0.9\textwidth]{figures/figure2.png}
+\caption{Fixed-configuration R\textsuperscript{2} across four expanding-window UHB evaluation origins; 2235 is a summer term.}
+\label{fig2}
+\end{figure}
+
+Four origins cannot establish long-run deployment performance. Fluctuations are described by semester code; the summer interpretation of codes ending in 5 follows the institutional coding, while policy explanations are not inferred.
+
+\subsection{Zero-target sensitivity}
+
+Excluding zero targets from training and 2242 evaluation gives XGBoost A R\textsuperscript{2} = 0.389, with 9,085 training and 1,268 evaluation records. Error decreases but explained variance also decreases because the excluded zeros contribute large target variance. This changes the population and is a sensitivity result rather than a corrected primary estimate. The institution must confirm zero-grade semantics.
+
+\subsection{Leakage and distribution monitoring}
+
+Random-partition R\textsuperscript{2} has mean 0.511 and range 0.470-0.541 across ten seeds, compared with 0.478 in the chronological 2242 evaluation. Random-partition RMSE has mean 0.715 and range 0.670-0.758, compared with 0.656 in 2242. Higher R\textsuperscript{2} therefore does not imply lower absolute error across differing evaluation populations. These results cannot be summarized as a universal percentage of leakage inflation.
+
+The fixed-term stress test in Table 5 holds evaluation populations and training sizes fixed. Including later records lowers mean R\textsuperscript{2} in both informative origins. Temporal contamination can change scores in either direction; its methodological invalidity follows from unavailable future information, not from a guarantee of inflated performance.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{Deliberately invalid future-exposure stress test, five seeds per origin. Ranges are seed variation, not confidence intervals. The specified 2241 origin had no later pre-2242 records and is omitted as uninformative.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Term} & \textbf{Chronological R\textsuperscript{2}} & \textbf{Future-exposure mean R\textsuperscript{2}} & \textbf{Seed range R\textsuperscript{2}} & \textbf{Mean future training rows} \\
+\midrule
+2232 & 0.391 & 0.292 & 0.264 to 0.333 & 1240.4 \\
+2235 & -0.687 & -0.858 & -0.891 to -0.786 & 839.6 \\
+\bottomrule\end{tabularx}\end{table}
+
+Recent-period distribution monitoring uses the student-cluster summaries in Table 6. The summer term 2235 differs from 2232 by +0.858 GPA points in mean (pointwise interval 0.770 to 0.939), whereas the regular terms 2232, 2241 and 2242 have similar means. From 2232 to 2242 the SD decreases by 0.063 [-0.119, -0.004]. All six pairwise mean/SD contrasts are exported, not selected for significance. These exploratory comparisons preserve repeated students but do not adjust for multiple comparisons, cohort composition or shared course shocks, and do not establish conditional concept drift. The Kendall/Levene checks remain supplementary exploratory statistics.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{Recent UHB period means and standard deviations with student-cluster percentile intervals; all six pairwise contrasts are supplied separately.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Term} & \textbf{n} & \textbf{Mean GPA [95\% CI]} & \textbf{SD [95\% CI]} \\
+\midrule
+2232 & 1,222 & 2.707 [2.650, 2.760] & 0.970 [0.927, 1.015] \\
+2235 & 575 & 3.565 [3.491, 3.633] & 0.868 [0.736, 0.993] \\
+2241 & 942 & 2.753 [2.696, 2.813] & 0.944 [0.897, 0.992] \\
+2242 & 1,308 & 2.752 [2.702, 2.800] & 0.907 [0.866, 0.946] \\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{figure}[H]
+\includegraphics[width=0.9\textwidth]{figures/figure3.png}
+\caption{Observed-term mean semester GPA and standard deviation in the authorized UHB panel.}
+\label{fig3}
+\end{figure}
+
+
+\subsection{External application with bounded 2013-only model selection}
+
+The external evaluation retains the same 24,167 observed scores from 8,315 students and nine matched contexts. Of 32,216 eligible assessment opportunities, 8,049 lack an evaluable target; coverage is 75.0\%. All reported accuracy remains conditional on later recorded submission and score availability.
+
+
+The original fixed XGBoost score-free model has R\textsuperscript{2} near zero and fixed Ridge is worse. Diagnostics reproduce those results exactly; they do not indicate a reconstruction discrepancy. In DDD\_2014J, fixed Ridge predicts outside 0-100 for 24.3\% of records, and target weights lie entirely outside their training range. Across contexts, calendar and submission features also show support changes and exact dependencies. Clipping does not resolve the large error. These findings describe model extrapolation and structural change, not a causal explanation or proof that linear methods generally fail.
+
+
+Selection on 18 inner temporal/student-disjoint 2013 folds chooses a depth-2 XGBoost for the score-free analysis, and a strongly regularized submission-only Ridge. Table 7 reports both fixed and selected results. Selected score-free XGBoost achieves R\textsuperscript{2} = 0.138 [0.127, 0.149], compared with 0.057 for the ordinal mean. Its RMSE decreases by 0.766 score points (paired 95\% interval for selected-minus-baseline RMSE: [-0.861, -0.671]). It exceeds the ordinal baseline in all nine observed contexts, although absolute predictability remains modest and two context R\textsuperscript{2} values remain negative. This is an improvement within an exploratory analysis, not confirmatory prospective validation.
+
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{External score-free assessment prediction, pooled across fixed observed contexts. Intervals condition on trained models and contexts; selection design is post hoc.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Model} & \textbf{R\textsuperscript{2} [95\% CI]} & \textbf{RMSE [95\% CI]} & \textbf{MAE} \\
+\midrule
+Ordinal mean & 0.057 [0.048, 0.065] & 17.258 [17.017, 17.501] & 13.478 \\
+Original Ridge score-free & -0.187 [-0.215, -0.162] & 19.359 [19.081, 19.630] & 14.850 \\
+Selected Ridge score-free & 0.042 [0.026, 0.057] & 17.389 [17.126, 17.666] & 13.236 \\
+Original XGBoost score-free & -0.001 [-0.018, 0.017] & 17.776 [17.548, 18.012] & 13.863 \\
+Selected XGBoost score-free & 0.138 [0.127, 0.149] & 16.492 [16.261, 16.728] & 12.777 \\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{figure}[H]
+\includegraphics[width=0.9\textwidth]{figures/figure4.png}
+\caption{Score-free prediction across nine matched OULAD contexts evaluated in 2014: initial fixed XGBoost, XGBoost selected using 2013 data, and the ordinal-mean baseline.}
+\label{fig4}
+\end{figure}
+
+Under assumed availability of earlier grades, selected XGBoost R\textsuperscript{2} ranges from 0.306 to 0.365. At the 14-day assumption its RMSE is 14.168, versus 16.495 for the latest-grade reference; the paired RMSE difference is -2.327 [-2.549, -2.110]. The selection grid does not rescue all methods: selected grade-based Ridge remains poor, and its negative results are retained. Table 8 reports all selected model-delay combinations plus representative grade baselines; complete results for both baselines at every delay are supplied as CSV. The 14-day display is not a claim that this is the best or correct delay.
+
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{Grade-availability sensitivities using actual recorded grades under unverified delay assumptions. The three delays are all reported, not optimized on 2014 outcomes.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Model} & \textbf{Assumed delay} & \textbf{R\textsuperscript{2} [95\% CI]} & \textbf{RMSE} & \textbf{MAE} \\
+\midrule
+Selected Ridge & 7 days & -0.227 [-0.270, -0.185] & 19.679 & 14.279 \\
+Selected Ridge & 14 days & -0.232 [-0.274, -0.190] & 19.718 & 14.368 \\
+Selected Ridge & 28 days & -0.275 [-0.314, -0.235] & 20.062 & 14.996 \\
+Selected XGBoost & 7 days & 0.365 [0.347, 0.382] & 14.158 & 10.341 \\
+Selected XGBoost & 14 days & 0.364 [0.347, 0.381] & 14.168 & 10.352 \\
+Selected XGBoost & 28 days & 0.306 [0.291, 0.322] & 14.798 & 11.009 \\
+Historical mean & 14 days & 0.126 [0.102, 0.149] & 16.611 & 11.942 \\
+Latest grade & 14 days & 0.138 [0.113, 0.164] & 16.495 & 11.864 \\
+\bottomrule\end{tabularx}\end{table}
+
+The selected score-free model passes a comparative error check against the simple reference in these observed contexts, but the size of that gain does not establish educational benefit or permission to deploy. Grade-based gains remain conditional on missing release-time evidence. Neither experiment demonstrates transfer of the fitted UHB GPA model. This distinction is central to interpreting an external application of the governance protocol.
+
+
+\subsection{UHB evaluation after forward selection and comparison with historical baselines}
+
+Internal inspection finds no duplicated student-term keys, no missing values in the panel and no GPA outside 0-4. All 10,740 cumulative-update comparisons lie within the expected convex hull. These results support arithmetic consistency of the supplied records; raw field semantics and source-system availability remain unverified.
+
+Forward inner selection chooses the depth-2 XGBoost with points per hour (Scenario B) at all four origins, and strongly regularized Ridge (alpha 1000, Scenario B) at three origins. Selection changes multiple components, so it does not isolate the feature's contribution.
+
+In 2242 the selected XGBoost attains R\textsuperscript{2} = 0.459 [0.422, 0.494] and RMSE = 0.667, against 0.399 and 0.703 for the historical-semester mean. The pre-specified primary comparison favours selected XGBoost: RMSE difference -0.036 with paired interval [-0.071, -0.001], so the advantage is established, although its size is small and its interval approaches zero. The last observed semester GPA is a stronger reference in this term (R\textsuperscript{2} = 0.453; RMSE 0.671); the selected-minus-last-semester RMSE difference is -0.003 [-0.039, 0.031], and its MAE is slightly lower than that of selected XGBoost. Selection does not improve on the fixed XGBoost in 2242 (RMSE difference 0.012 [-0.005, 0.028]). Table 9 reports all selected, fixed and reference models.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{UHB STRM 2242 after forward selection; n = 1,308. Specifications were frozen before these records were analysed.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Model} & \textbf{R\textsuperscript{2} [95\% CI]} & \textbf{RMSE [95\% CI]} & \textbf{MAE} \\
+\midrule
+Selected XGBoost & 0.459 [0.422, 0.494] & 0.667 [0.633, 0.704] & 0.503 \\
+Selected Ridge & 0.471 [0.436, 0.504] & 0.660 [0.626, 0.695] & 0.501 \\
+Original XGBoost & 0.478 [0.431, 0.520] & 0.656 [0.622, 0.692] & 0.482 \\
+Original Ridge & 0.458 [0.416, 0.496] & 0.668 [0.635, 0.700] & 0.517 \\
+Last semester GPA & 0.453 [0.379, 0.518] & 0.671 [0.632, 0.710] & 0.493 \\
+Historical semester mean & 0.399 [0.324, 0.462] & 0.703 [0.669, 0.738] & 0.538 \\
+Prior cumulative GPA & 0.393 [0.332, 0.449] & 0.707 [0.677, 0.737] & 0.554 \\
+\bottomrule\end{tabularx}\end{table}
+
+Across all four outer origins, selected XGBoost has pooled R\textsuperscript{2} = 0.416 on 4,047 evaluation rows from 1,895 students, compared with 0.212 for the historical-semester mean and 0.207 for the last semester GPA. Its pooled RMSE differences are -0.120 [-0.138, -0.102] against the historical mean and -0.046 [-0.056, -0.037] against fixed XGBoost; selected Ridge has slightly lower pooled RMSE than selected XGBoost (difference 0.008 [0.003, 0.013] in Ridge's favour). Table 10 shows that the large pooled gains over the historical references come mainly from terms with structural change: the summer term 2235 and term 2241, in which a last-semester reference that follows a summer term performs poorly. In the regular terms 2232 and 2242 the gains are much smaller. Pooled results must therefore be read with the term-level results.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{All UHB outer origins. Pooled values weight records and are not an average of fold R\textsuperscript{2} values; common student resamples retain repeated outcomes.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Term} & \textbf{n} & \textbf{XGB fixed R\textsuperscript{2}} & \textbf{Ridge selected R\textsuperscript{2}} & \textbf{XGB selected R\textsuperscript{2}} & \textbf{History mean R\textsuperscript{2}} & \textbf{Last semester R\textsuperscript{2}} \\
+\midrule
+2232 & 1,222 & 0.391 & 0.539 & 0.559 & 0.452 & 0.546 \\
+2235 & 575 & -0.687 & -0.544 & -0.693 & -1.737 & -1.336 \\
+2241 & 942 & 0.361 & 0.493 & 0.500 & 0.329 & -0.098 \\
+2242 & 1,308 & 0.478 & 0.471 & 0.459 & 0.399 & 0.453 \\
+Pooled & 4,047 & 0.341 & 0.428 & 0.416 & 0.212 & 0.207 \\
+\bottomrule\end{tabularx}\end{table}
+
+Programme-level errors are supplied only for cells with at least 30 records and are descriptive. They do not establish demographic fairness, causal programme effects or an intervention benefit. In 2232, 475 evaluation rows belonged to programme codes absent from earlier training data; their categories were encoded as unseen. A future period, archived before outcomes become available, remains necessary for a prospective performance claim.
+
+
+\subsection{Measured audit response to real-record leakage mechanisms}
+
+A second implementation joining back to the four raw OULAD tables reproduces the number of historical submissions for every one of the 24,167 evaluated assessment rows. Exclusion of the target assessment and of submissions on or after the origin is enforced by construction and covered by boundary unit tests; the join confirms that the implemented event-time masks are applied consistently; grade-publication timestamps and institutional deployment remain outside this verification.
+
+
+When full-presentation aggregates exclude the target but include later work, 79.8\% of evaluation rows contain a future submission source. Adding the current target contaminates all rows. The provenance checks reject those source histories even when a contaminated model does not have a reliably higher score. Table 11 reports actual scores from these prohibited controls.
+
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{Deliberately invalid controls from real recorded grades. The fixed XGBoost architecture and evaluation targets are identical; none of the invalid aggregates is permitted for forecasting.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Fixed XGBoost input} & \textbf{Target exposure} & \textbf{Future submission exposure} & \textbf{R\textsuperscript{2} [95\% CI]} & \textbf{RMSE} \\
+\midrule
+Conditional historical grades & 0.0\% & 0.0\% & 0.321 [0.303, 0.338] & 14.642 \\
+PROHIBITED future, target excluded & 0.0\% & 79.8\% & 0.332 [0.312, 0.351] & 14.520 \\
+PROHIBITED full aggregate & 100.0\% & 100.0\% & 0.475 [0.448, 0.501] & 12.874 \\
+\bottomrule\end{tabularx}\end{table}
+
+Relative to the fixed conditional 14-day reference, the target-excluding future aggregate changes R\textsuperscript{2} by 0.011 [-0.001, 0.023]; the paired interval includes zero. The target-including aggregate changes R\textsuperscript{2} by 0.154 [0.135, 0.174]. Comparing the two invalid aggregates isolates the engineering change of admitting the target into the summary, with paired delta R\textsuperscript{2} 0.143 [0.124, 0.162]. These are controlled pipeline comparisons, not estimates of a universal leakage inflation factor or effects on student achievement.
+
+
+\begin{figure}[H]
+\includegraphics[width=0.9\textwidth]{figures/figure5.png}
+\caption{OULAD performance for fixed XGBoost using conditional 14-day historical grades and two prohibited full-presentation aggregates. Error bars are 95\% student-bootstrap intervals; all inputs use recorded grades.}
+\label{fig5}
+\end{figure}
+
+The measured audit evidence is consequently narrower than a global claim of trustworthiness: temporal provenance controls detect the constructed violations, pre-specified selection yields a small advantage over one historical reference but not over another, and term-level structural change dominates pooled comparisons. The signed joint letter documents provision and permitted research use of the UHB records, and the study was reviewed by the institutional research ethics committee. Historical source availability, prospective accuracy, fairness and operational benefit remain separate evidence gates. A completed checklist cannot substitute for evidence at those gates.
+
+
+\section{Governance and responsible deployment}
+
+\subsection{Authorization and institutional accountability}
+
+The Data Management Office approved the research data request and requested provision of the records by the Deanship of Admission and Registration acting as data owner. Their joint letter, signed on 19 November 2026, confirms provision for this project, including statistical analysis, development and evaluation of predictive models, and publication of aggregate findings in scholarly journals and academic presentations. The letter requires confidentiality, access restricted to authorized personnel, University-approved storage and processing, and compliance with University retention and disposal policies. It prohibits re-identification and does not authorize operational or consequential decisions about individual students. It expressly states that it is not research ethics approval. The Research Ethics Committee on Living Creatures of the University of Hafr Al Batin approved the study through full board review on 10 December 2026 (approval number IRB-UHB-2026-02-102; national registration HAPO-05-FT-120) and granted a waiver of the requirement to obtain individual informed consent for the retrospective use of the data specified in the approved research protocol. The study involves no contact with students and no intervention.
+
+
+Research reuse and operational use are separate release decisions. This evaluation does not authorize forecasts to affect scholarships, probation, enrolment eligibility, or mandatory advising. Before a pilot, the institution should approve the intended decision, eligible population, support pathway, and appeal process. Forecasts should inform a conversation rather than automatically trigger adverse action.
+
+
+\subsection{Evidence gates before a pilot}
+
+Historical metrics are one input into release decisions. Each unresolved gate requires documented review; completing a checklist does not itself guarantee trustworthiness.
+
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\caption{Proposed release and monitoring protocol.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Gate} & \textbf{Required evidence} & \textbf{Decision when absent} \\
+\midrule
+Authorized access & Signed owner permission, Data Office pathway, applicable ethics determination & Resolve institutional requirements before operational release. \\
+Outcome validity & Finalized-grade and placeholder rules confirmed by the data owner & Do not score the affected period. \\
+Temporal provenance & Field availability and reproducible lag construction & Rebuild or exclude unverifiable predictors. \\
+Predictive utility & Independent future evaluation against simple baselines & Retain research status; avoid prospective-utility claims. \\
+Fairness and uncertainty & Authorized subgroup assessment and calibrated individual uncertainty & Restrict pilot scope and avoid consequential automation. \\
+Human accountability & Named owner, advisor training, contestability, incident response & Do not deploy into consequential decisions. \\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection{Fairness, calibration, and uncertainty}
+
+This case study does not establish demographic fairness. Programme and academic level may reflect differences in opportunity or assessment, but error disparities require suitable subgroup definitions, adequate denominators, and institutional permission. A fairness audit should examine underprediction and overprediction of GPA, allocation of support, and the effects of the intervention. Small groups require privacy protection and cautious interpretation. Baker and Hawn document how bias can arise across the development and use of educational algorithms \cite{ref29}; aggregate accuracy here cannot establish equitable performance or allocation of support.
+
+
+Calibration, individual prediction intervals and demographic error disparities were not estimated in this study. An independent calibration assessment should specify the regression direction, binning and uncertainty method. The confidence intervals in Table 2 describe aggregate performance, not an individual student's future GPA. An operational pilot needs a separately validated individual prediction-interval procedure.
+
+
+False positives and false negatives have different consequences. An unnecessary intervention may stigmatize a student, while a missed warning may deny useful support. A GPA regression score alone does not determine appropriate risk thresholds. Practitioners and student representatives should participate in defining support criteria, communication, and routes of appeal. Predictions should not be framed as fixed measures of ability.
+
+
+\subsection{Monitoring and model maintenance}
+
+After grades are finalized each term, the institution should reassess error, baseline comparisons, calibration, and authorized subgroup results. Distribution changes should trigger review of data completeness, cohort composition, and policy changes before automatic retraining. Four origins do not justify a universal numerical retraining threshold; thresholds require prospective operating characteristics and an agreed response plan.
+
+
+Retraining should use approved historical data, preserve a record of the prior model, and repeat the audit before release. Advisors should understand the limitations and retain responsibility for interpretation. Students should be able to correct source records and challenge consequential uses. Any educational benefit must be assessed in an appropriately reviewed evaluation of the support process, not inferred from R\textsuperscript{2}.
+
+
+\section{Discussion}
+
+\subsection{Interpretation and contribution}
+
+The results connect governance decisions to three distinct questions: whether the information is temporally admissible, whether a model improves on a relevant reference, and whether the remaining evidence supports release. The study measures the first two within specified retrospective cohorts and proposes institutional gates for the third. It does not evaluate whether institutions using the framework make better decisions than institutions using another process.
+
+
+The leakage controls provide a direct pipeline comparison using recorded outcomes. On the same OULAD evaluation rows and fixed XGBoost specification, the target-containing full aggregate raises R\textsuperscript{2} from 0.321 to 0.475; the paired difference is 0.154 [0.135, 0.174]. The target-excluding future aggregate gives a difference of 0.011 [-0.001, 0.023]. Because both invalid aggregates contain full-presentation information, comparing them isolates the engineering change of admitting the target into that summary, with difference 0.143 [0.124, 0.162]. These contrasts quantify the tested contamination mechanisms; they are neither universal leakage effects nor effects on student achievement. A second implementation reproduces the history counts of all 24,167 primary evaluation rows, whose target exclusion and submission-time boundary are enforced by construction. The provenance checks therefore reject invalid inputs even when accuracy does not reliably improve.
+
+
+The UHB comparisons show why model selection and baseline selection are both consequential. Under specifications frozen before analysis, selected XGBoost improves on the historical-semester mean in 2242 by a small margin, but not on the last observed semester GPA, and selection does not improve on the fixed model in that term. Pooled gains are larger but are driven by terms with structural change. In OULAD, selected score-free XGBoost improves on the ordinal mean in all nine observed contexts, although two context R\textsuperscript{2} values remain negative. Thus the evidence supports specific comparative improvements and limits; it does not support a general preference for a complex learner or an unconditional assertion of stability.
+
+
+For systems practice, these results indicate that release should be governed by the evidence gates rather than by the headline accuracy of the model component. In OULAD, a prohibited input changed apparent R\textsuperscript{2} by 0.154 while a future-only input changed it by an amount whose interval included zero; the provenance checks rejected both regardless of the score. In UHB, the decisive comparison depended on which reference was used and on term type. Term-level monitoring therefore functions as a feedback loop that should trigger review of data, cohort composition and references before any retraining.
+
+
+Outcome validity and information availability remain separate from model error. Zero-hour UHB rows are excluded as non-outcomes and observed zero GPAs are analysed with a sensitivity check. In OULAD, the 75.0\% observed-outcome coverage defines the population to which error estimates apply. Seven-, 14- and 28-day grade-delay sensitivities show how an assumed information boundary changes results without certifying when grades were released. Extrapolation diagnostics, the summer-term failure and repeated-student distribution summaries identify additional reasons for investigation; they do not establish causal explanations or conditional concept drift.
+
+
+The reproducibility package exposes these boundaries through calculation scripts, model grids, aggregate results and data-derived figures. The complete public-data branch can be rerun from four official OULAD source tables; refitting UHB requires authorized access to the supplied records. This distinction permits inspection without presenting restricted administrative data as publicly reproducible raw data. Application of the audit in a second setting concerns implementation of the governance principles, not transfer of the fitted GPA model. Future evaluation should measure whether use of the protocol changes error detection, documentation and decisions in actual institutional practice.
+
+
+\subsection{Limitations and validity boundaries}
+
+The GPA component remains a single-institution retrospective study of students with prior histories in two colleges and 30 programme codes. The external OULAD component uses another institution but a different endpoint, unit and predictor set; it does not establish GPA model transport. Upstream extraction and source timestamps could not be independently reconstructed. Cumulative fields require checks for backfilled revisions; credit hours require aggregation checks; and points require documented weighting. Lagging a supplied field does not itself establish historical source availability.
+
+
+For UHB, specifications were fixed before analysis, but the evaluated terms are historical and the specifications were developed on an earlier panel from the same institution. For OULAD, the models and outer evaluation periods were examined before the expanded selection grid and diagnostics were designed; using earlier outcomes for parameter selection respects the fitted-data boundary but cannot undo adaptive choice of the research design. Bootstrap intervals do not account for model selection \cite{ref27}. Bootstrap intervals are conditional; expanding windows and repeated students do not provide independent replicates of all future terms. The study does not estimate transfer of the fitted GPA model to another institution, first-term entrants, or a different grading system. OULAD accuracy is conditional on observed assessment submissions; missing targets, changing assessments and unverified grade-release times further limit the external component.
+
+
+Random partitions change the evaluation population, while the fixed-term stress test exchanges historical for later training records. Neither isolates a universal causal leakage effect. Separate experiments are needed for preprocessing leakage and other mechanisms. Univariate distribution tests do not isolate conditional drift, and their nominal p-values are affected by repeated measurements. Zero-grade semantics need confirmation across periods. No demographic-fairness, individual-uncertainty, prospective-accuracy, or intervention-effectiveness claim is established.
+
+
+The public-data application concerns one assessment-score task. Additional independently collected GPA cohorts with documented extraction and label-release times are needed to test applicability beyond the present UHB setting. A separately specified future evaluation would address evidence that retrospective diagnostics and simulation cannot supply.
+
+
+\section{Conclusions}
+
+The study operationalizes temporal-integrity controls, comparative prediction checks and institutional release requirements within one governance framework. Real-record OULAD controls quantify a rise in apparent R\textsuperscript{2} from 0.321 to 0.475 when a prohibited full-presentation summary contains the target, while future exposure without the target does not establish a reliable gain. On authorized UHB records analysed under specifications frozen in advance, a selected model shows a small advantage over a historical-semester mean in the latest term but not over the last semester GPA, and all models fail in a structurally different summer term. Baseline choice, term type and the chosen error metric change the assessment of predictive utility. Chronological selection, paired student resampling, coverage accounting, availability sensitivities and reproducible figures make those evidence boundaries inspectable. The proposed release gates connect this evidence to accountable roles, but their effect on institutional practice is not evaluated. Prospective evaluation remains necessary for operational claims, and neither demographic fairness nor educational benefit is established.
+
+\vspace{6pt}
+
+\authorcontributions{Conceptualization, A.O.; methodology, A.M.A. and A.O.; software, A.O.; validation, A.M.A.; formal analysis, A.O.; investigation, A.O.; data curation, A.O.; writing---original draft preparation, A.O.; writing---review and editing, A.M.A.; visualization, A.O.; supervision, A.M.A.; project administration, A.M.A. All authors have read and agreed to the published version of the manuscript.}
+
+\funding{This research received no external funding.}
+
+\institutionalreview{The study was conducted in accordance with the Declaration of Helsinki and the Implementing Regulations of the Saudi Law of Ethics of Research on Living Creatures, and the protocol was approved through full board review by the Research Ethics Committee on Living Creatures of the University of Hafr Al Batin (approval number IRB-UHB-2026-02-102; national registration HAPO-05-FT-120) on 10 December 2026. The approval covers the retrospective use of the data specified in the approved research protocol. Provision and research use of the administrative records were confirmed in a joint letter of the Deanship of Admission and Registration and the Data Management Office of the University of Hafr Al Batin dated 19 November 2026.}
+
+\informedconsent{The Research Ethics Committee on Living Creatures of the University of Hafr Al Batin granted a waiver of the requirement to obtain individual informed consent for the retrospective use of the data specified in the approved research protocol (IRB-UHB-2026-02-102). The records are previously collected administrative data with coded student identifiers; no student was contacted. The OULAD records are anonymized public data released under a CC BY 4.0 licence.}
+
+\dataavailability{The UHB records are restricted administrative data supplied by the Deanship of Admission and Registration of the University of Hafr Al Batin; individual-level records and student-linked predictions cannot be shared publicly, and access requires authorization from the University. OULAD version 1 is publicly available at \url{https://doi.org/10.6084/m9.figshare.5081998.v1} \cite{ref25}. The panel-construction and analysis code, the dated frozen protocol, model specifications and aggregate results are available at \url{https://github.com/amochi1983/gpa-governance-systems}.}
+
+\acknowledgments{The authors thank the University of Hafr Al Batin, the Deanship of Admission and Registration, and the Data Management Office for facilitating access to the research data; this acknowledgment does not imply institutional endorsement of the findings. The use of AI-assisted tools is described in the Materials and Methods section.}
+
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+\abbreviations{Abbreviations}{
+The following abbreviations are used in this manuscript:\\
+
+\noindent
+\begin{tabular}{@{}ll}
+CI & Confidence interval\\
+GPA & Grade point average\\
+IMD & Index of Multiple Deprivation\\
+MAE & Mean absolute error\\
+OULAD & Open University Learning Analytics Dataset\\
+RMSE & Root mean squared error\\
+STRM & Semester (term) code\\
+TMA & Tutor-marked assessment\\
+UHB & University of Hafr Al Batin\\
+VLE & Virtual learning environment
+\end{tabular}
+}
+
+\appendixtitles{yes}
+\appendixstart
+\appendix
+\section[\appendixname~\thesection]{Reproducibility}
+The UHB analysis starts from the restricted workbook supplied by the Deanship (SHA-256 937f234f406604bf2bbc80ce70f927f6c7fd3d7665e20b96de6e1be8b0e52306). The released code constructs the analysis panel from it; the frozen protocol has SHA-256 c83ee2f414dceaf43fab0afd3d5f38521edc9fa9305814d2ffb6ef1eb3312e47. Restricted records and individual prediction caches are excluded from the repository.
+
+
+Python 3.11.9, NumPy 2.3.3, pandas 2.3.2, SciPy 1.16.2, scikit-learn 1.7.2, XGBoost 3.2.0 and openpyxl 3.1.5 were used. The requirements file records dependencies. Dated protocols document initial, pre-specified and post hoc choices; negative results, sensitivity analyses and all six recent-period contrasts are retained.
+
+Deviation from protocol: the historical references were first computed within the target panel only and were corrected to the protocol definition (all earlier observed terms) before interpretation. The future-exposure origin 2241 proved uninformative because no later pre-2242 records exist. Both are reported.
+
+
+The repository supplies aggregate-result reproduction and full-model reproduction as separate workflows. The former regenerates all figures and the manuscript tables from checked result tables. The latter reruns the statistical scripts from the authorized UHB records and the four official OULAD v1 source tables. Bootstrap intervals resample observed students; deterministic boundary-test fixtures test implementation and are not study observations.
+
+
+The observed maximum of four does not establish the official UHB GPA scale. Historical administrative availability, final-grade rules and the meaning of zero GPA still require data-owner verification.
+
+\begin{adjustwidth}{-\extralength}{0cm}
+
+\reftitle{References}
+
+\begin{thebibliography}{999}
+\bibitem{ref1}
+Alyahyan, E.; D{\"u}{\c s}teg{\"o}r, D. Predicting academic success in higher education: Literature review and best practices. \emph{Int. J. Educ. Technol. High. Educ.} \textbf{2020}, \emph{17}, 3. https://doi.org/10.1186/s41239-020-0177-7.
+
+\bibitem{ref2}
+Hellas, A.; Ihantola, P.; Petersen, A.; Ajanovski, V.V.; Gutica, M.; Hynninen, T.; Knutas, A.; Leinonen, J.; Messom, C.; Liao, S.N. Predicting academic performance: A systematic literature review. In Proceedings Companion of the 23rd Annual ACM Conference on Innovation and Technology in Computer Science Education; ACM: New York, NY, USA, 2018; pp. 175--199. https://doi.org/10.1145/3293881.3295783.
+
+\bibitem{ref3}
+L{\'o}pez-Zambrano, J.; Lara Torralbo, J.A.; Romero, C. Early prediction of student learning performance through data mining: A systematic review. \emph{Psicothema} \textbf{2021}, \emph{33}, 456--465. https://doi.org/10.7334/psicothema2021.62.
+
+\bibitem{ref4}
+Kapoor, S.; Narayanan, A. Leakage and the reproducibility crisis in machine-learning-based science. \emph{Patterns} \textbf{2023}, \emph{4}, 100804. https://doi.org/10.1016/j.patter.2023.100804.
+
+\bibitem{ref5}
+Sasse, L.; Nicolaisen-Sobesky, E.; Dukart, J.; Eickhoff, S.B.; G{\"o}tz, M.; Hamdan, S.; Komeyer, V.; Kulkarni, A.; Lahnakoski, J.M.; Love, B.C.; et~al. Overview of leakage scenarios in supervised machine learning. \emph{J. Big Data} \textbf{2025}, \emph{12}, 135. https://doi.org/10.1186/s40537-025-01193-8.
+
+\bibitem{refST}
+Baxter, G.; Sommerville, I. Socio-technical systems: From design methods to systems engineering. \emph{Interact. Comput.} \textbf{2011}, \emph{23}, 4--17. https://doi.org/10.1016/j.intcom.2010.07.003.
+
+\bibitem{ref6}
+Diekuu, J.-B.; Mekala, M.S.; Abonie, U.S.; Isaacs, J.; Elyan, E. Predicting student next-term performance in degree programs using AI-based approach: A case study from Ghana. \emph{Cogent Educ.} \textbf{2025}, \emph{12}, 2481000. https://doi.org/10.1080/2331186X.2025.2481000.
+
+\bibitem{ref7}
+Zhang, T.; Zhong, Z.; Mao, W.; Zhang, Z.; Li, Z. A new machine-learning-driven grade-point average prediction approach for college students incorporating psychological evaluations in the post-COVID-19 era. \emph{Electronics} \textbf{2024}, \emph{13}, 1928. https://doi.org/10.3390/electronics13101928.
+
+\bibitem{ref8}
+Waheed, H.; Hassan, S.-U.; Aljohani, N.R.; Hardman, J.; Alelyani, S.; Nawaz, R. Predicting academic performance of students from VLE big data using deep learning models. \emph{Comput. Hum. Behav.} \textbf{2020}, \emph{104}, 106189. https://doi.org/10.1016/j.chb.2019.106189.
+
+\bibitem{ref9}
+Bergmeir, C.; Ben{\'i}tez, J.M. On the use of cross-validation for time series predictor evaluation. \emph{Inf. Sci.} \textbf{2012}, \emph{191}, 192--213. https://doi.org/10.1016/j.ins.2011.12.028.
+
+\bibitem{ref10}
+Hyndman, R.J.; Athanasopoulos, G. \emph{Forecasting: Principles and Practice}, 3rd ed.; OTexts: Melbourne, Australia, 2021. Available online: \url{https://otexts.com/fpp3/} (accessed on 24 October 2026).
+
+\bibitem{ref11}
+Kaufman, S.; Rosset, S.; Perlich, C.; Stitelman, O. Leakage in data mining: Formulation, detection, and avoidance. \emph{ACM Trans. Knowl. Discov. Data} \textbf{2012}, \emph{6}, 1--21. https://doi.org/10.1145/2382577.2382579.
+
+\bibitem{ref12}
+Kesgin, K.; Usta, E. Leakage-aware benchmarking and controlled ablation of attention models for student performance prediction across multiple tabular datasets. \emph{Discov. Artif. Intell.} \textbf{2026}, \emph{6}, 1426. https://doi.org/10.1007/s44163-026-02398-3.
+
+\bibitem{ref13}
+Ibrahimzada, A.R.; Kosif, K.; Gulsen, A.S.; Yaglica, Y.S.; Cakmak, A. Predicting student grades via adaptive multi-level learning models. \emph{Sci. Rep.} \textbf{2026}, \emph{16}, 25619. https://doi.org/10.1038/s41598-026-55750-z.
+
+\bibitem{ref14}
+Salamai, A.A. A leakage-aware and decision-oriented multi-model analytics approach for predictive risk management in educational leadership. \emph{Electronics} \textbf{2026}, \emph{15}, 4375. https://doi.org/10.3390/electronics15194375.
+
+\bibitem{ref15}
+Gama, J.; {\v Z}liobait{\.e}, I.; Bifet, A.; Pechenizkiy, M.; Bouchachia, A. A survey on concept drift adaptation. \emph{ACM Comput. Surv.} \textbf{2014}, \emph{46}, 1--37. https://doi.org/10.1145/2523813.
+
+\bibitem{ref16}
+Lu, J.; Liu, A.; Dong, F.; Gu, F.; Gama, J.; Zhang, G. Learning under concept drift: A review. \emph{IEEE Trans. Knowl. Data Eng.} \textbf{2019}, \emph{31}, 2346--2363. https://doi.org/10.1109/TKDE.2018.2876857.
+
+\bibitem{ref17}
+Kustitskaya, T.A.; Esin, R.V.; Noskov, M.V. Model drift in deployed machine learning models for predicting learning success. \emph{Computers} \textbf{2025}, \emph{14}, 351. https://doi.org/10.3390/computers14090351.
+
+\bibitem{ref18}
+Krawczyk, B.; Minku, L.L.; Gama, J.; Stefanowski, J.; Wo{\'z}niak, M. Ensemble learning for data stream analysis: A survey. \emph{Inf. Fusion} \textbf{2017}, \emph{37}, 132--156. https://doi.org/10.1016/j.inffus.2017.02.004.
+
+\bibitem{ref19}
+Slade, S.; Prinsloo, P. Learning analytics: Ethical issues and dilemmas. \emph{Am. Behav. Sci.} \textbf{2013}, \emph{57}, 1510--1529. https://doi.org/10.1177/0002764213479366.
+
+\bibitem{ref20}
+Pardo, A.; Siemens, G. Ethical and privacy principles for learning analytics. \emph{Br. J. Educ. Technol.} \textbf{2014}, \emph{45}, 438--450. https://doi.org/10.1111/bjet.12152.
+
+\bibitem{ref21}
+Chen, T.; Guestrin, C. XGBoost: A scalable tree boosting system. In Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining; ACM: New York, NY, USA, 2016; pp. 785--794. https://doi.org/10.1145/2939672.2939785.
+
+\bibitem{ref22}
+Hoerl, A.E.; Kennard, R.W. Ridge regression: Biased estimation for nonorthogonal problems. \emph{Technometrics} \textbf{1970}, \emph{12}, 55--67. https://doi.org/10.1080/00401706.1970.10488634.
+
+\bibitem{ref23}
+Field, C.A.; Welsh, A.H. Bootstrapping clustered data. \emph{J. R. Stat. Soc. Ser. B Stat. Methodol.} \textbf{2007}, \emph{69}, 369--390. https://doi.org/10.1111/j.1467-9868.2007.00593.x.
+
+\bibitem{ref24}
+Kuzilek, J.; Hlosta, M.; Zdrahal, Z. Open University Learning Analytics dataset. \emph{Sci. Data} \textbf{2017}, \emph{4}, 170171. https://doi.org/10.1038/sdata.2017.171.
+
+\bibitem{ref25}
+Kuzilek, J.; Hlosta, M.; Zdrahal, Z. OULAD: Open University Learning Analytics Dataset, Version 1. Figshare, 2017. Available online: \url{https://doi.org/10.6084/m9.figshare.5081998.v1} (accessed on 5 October 2026).
+
+\bibitem{ref27}
+Cawley, G.C.; Talbot, N.L.C. On over-fitting in model selection and subsequent selection bias in performance evaluation. \emph{J. Mach. Learn. Res.} \textbf{2010}, \emph{11}, 2079--2107. Available online: \url{https://www.jmlr.org/papers/v11/cawley10a.html} (accessed on 24 October 2026).
+
+\bibitem{ref29}
+Baker, R.S.; Hawn, A. Algorithmic bias in education. \emph{Int. J. Artif. Intell. Educ.} \textbf{2022}, \emph{32}, 1052--1092. https://doi.org/10.1007/s40593-021-00285-9.
+
+\end{thebibliography}
+
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}

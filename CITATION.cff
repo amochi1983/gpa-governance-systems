@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: Please cite the article when using this code or its results.
+title: 'Temporally Rigorous GPA Prediction: Code and Aggregate Results'
+type: software
+version: 2.0.0
+date-released: '2026-12-21'
+authors:
+  - family-names: Ochi
+    given-names: Aymen
+    affiliation: University of Hafr Al Batin
+  - family-names: Alharbi
+    given-names: Abdullah Muzil
+    affiliation: University of Hafr Al Batin

@@ -1,0 +1,94 @@
+[
+  {
+    "learner": "Ridge",
+    "features": "submission-only",
+    "alpha": 1000,
+    "tag": "Ridge_submission-only_1000",
+    "inner_rmse": 18.0924146125773,
+    "variant": "score-free"
+  },
+  {
+    "learner": "XGBoost",
+    "features": "full",
+    "alpha": null,
+    "config": {
+      "tag": "shallow2",
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "reg_lambda": 10,
+      "min_child_weight": 10
+    },
+    "tag": "XGBoost_shallow2",
+    "inner_rmse": 17.957361383458203,
+    "variant": "score-free"
+  },
+  {
+    "learner": "Ridge",
+    "features": "full",
+    "alpha": 100,
+    "tag": "Ridge_full_100",
+    "inner_rmse": 15.01612443715622,
+    "variant": "lag7"
+  },
+  {
+    "learner": "XGBoost",
+    "features": "full",
+    "alpha": null,
+    "config": {
+      "tag": "shallow2",
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "reg_lambda": 10,
+      "min_child_weight": 10
+    },
+    "tag": "XGBoost_shallow2",
+    "inner_rmse": 14.177192186805216,
+    "variant": "lag7"
+  },
+  {
+    "learner": "Ridge",
+    "features": "full",
+    "alpha": 100,
+    "tag": "Ridge_full_100",
+    "inner_rmse": 15.050344472758656,
+    "variant": "lag14"
+  },
+  {
+    "learner": "XGBoost",
+    "features": "full",
+    "alpha": null,
+    "config": {
+      "tag": "shallow2",
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "reg_lambda": 10,
+      "min_child_weight": 10
+    },
+    "tag": "XGBoost_shallow2",
+    "inner_rmse": 14.21979182240136,
+    "variant": "lag14"
+  },
+  {
+    "learner": "Ridge",
+    "features": "full",
+    "alpha": 100,
+    "tag": "Ridge_full_100",
+    "inner_rmse": 15.694063095010248,
+    "variant": "lag28"
+  },
+  {
+    "learner": "XGBoost",
+    "features": "full",
+    "alpha": null,
+    "config": {
+      "tag": "shallow2",
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "reg_lambda": 10,
+      "min_child_weight": 10
+    },
+    "tag": "XGBoost_shallow2",
+    "inner_rmse": 15.187744113402514,
+    "variant": "lag28"
+  }
+]

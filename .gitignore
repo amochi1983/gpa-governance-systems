@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+**/cache/
+cache/
+*.pkl
+*.joblib
+*.xlsx
+*.xls
+features_cleaned*.csv
+panel*.csv
+private*
+latex_blocks/
+*.aux
+*.log
+*.out

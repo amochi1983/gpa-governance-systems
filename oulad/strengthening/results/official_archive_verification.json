@@ -1,0 +1,33 @@
+{
+  "official_version_doi": "10.6084/m9.figshare.5081998.v1",
+  "official_metadata_url": "https://api.figshare.com/v2/articles/5081998/versions/1",
+  "archive_md5": "7412686fd77cf0e0ee1e8c3e9b354308",
+  "expected_published_md5": "7412686fd77cf0e0ee1e8c3e9b354308",
+  "four_members": [
+    {
+      "file": "assessments.csv",
+      "zip_member": "assessments.csv",
+      "sha256": "8cc738fb88ad760571d6f2a23059bfee0ffcae3bcd830514c9cbd5c6d5a046f1",
+      "identical_to_archived_member": true
+    },
+    {
+      "file": "studentAssessment.csv",
+      "zip_member": "studentAssessment.csv",
+      "sha256": "fd5320786328d05af841ee7dd4b5871b9dada3b9fe9d6a3642b2f42635510a6e",
+      "identical_to_archived_member": true
+    },
+    {
+      "file": "studentRegistration.csv",
+      "zip_member": "studentRegistration.csv",
+      "sha256": "0d32676285372aaf2e7a80304e5b274b4fba24313e2ca4c04317225e1ec90170",
+      "identical_to_archived_member": true
+    },
+    {
+      "file": "courses.csv",
+      "zip_member": "courses.csv",
+      "sha256": "4f16eee7454b15e109b0a21a0e43be820e6846ed6f9301bb7feb5ab5ad737a75",
+      "identical_to_archived_member": true
+    }
+  ],
+  "metadata_verification_mode": "Compared with retained Figshare version-1 metadata; live API re-query was inaccessible during this session."
+}

@@ -1,0 +1,80 @@
+{
+  "protocol_date": "2026-10-24",
+  "raw_source": "data/oulad",
+  "input_tables": [
+    {
+      "file": "assessments.csv",
+      "sha256": "8cc738fb88ad760571d6f2a23059bfee0ffcae3bcd830514c9cbd5c6d5a046f1",
+      "source_url": "https://ndownloader.figshare.com/files/8606371",
+      "citation": "Kuzilek, Jakub; Hlosta, Martin; Zdrahal, Zdenek (2017). OULAD: Open University Learning Analytics Dataset. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5081998.v1",
+      "license": {
+        "value": 1,
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "file": "studentAssessment.csv",
+      "sha256": "fd5320786328d05af841ee7dd4b5871b9dada3b9fe9d6a3642b2f42635510a6e",
+      "source_url": "https://ndownloader.figshare.com/files/8606371",
+      "citation": "Kuzilek, Jakub; Hlosta, Martin; Zdrahal, Zdenek (2017). OULAD: Open University Learning Analytics Dataset. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5081998.v1",
+      "license": {
+        "value": 1,
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "file": "studentRegistration.csv",
+      "sha256": "0d32676285372aaf2e7a80304e5b274b4fba24313e2ca4c04317225e1ec90170",
+      "source_url": "https://ndownloader.figshare.com/files/8606371",
+      "citation": "Kuzilek, Jakub; Hlosta, Martin; Zdrahal, Zdenek (2017). OULAD: Open University Learning Analytics Dataset. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5081998.v1",
+      "license": {
+        "value": 1,
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "file": "courses.csv",
+      "sha256": "4f16eee7454b15e109b0a21a0e43be820e6846ed6f9301bb7feb5ab5ad737a75",
+      "source_url": "https://ndownloader.figshare.com/files/8606371",
+      "citation": "Kuzilek, Jakub; Hlosta, Martin; Zdrahal, Zdenek (2017). OULAD: Open University Learning Analytics Dataset. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5081998.v1",
+      "license": {
+        "value": 1,
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    }
+  ],
+  "matched_contexts": 9,
+  "completed_contexts": 9,
+  "test_records": 24167,
+  "test_students": 8315,
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 20261024,
+  "models_fixed": {
+    "n_estimators": 100,
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "random_state": 42,
+    "n_jobs": 2
+  },
+  "boundary_tests": {
+    "strict_cutoff": true,
+    "target_excluded": true,
+    "banked_excluded": true,
+    "primary_score_independent": true,
+    "release_delay_boundary": true,
+    "training_target_submissions_before_next_cohort": true
+  },
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.3.3",
+    "pandas": "2.3.2",
+    "sklearn": "1.7.2",
+    "xgboost": "3.2.0"
+  }
+}

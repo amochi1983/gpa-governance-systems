@@ -1,0 +1,16 @@
+{
+ "source_sha256": "62fa2516a2f96be8597968c05a1552f22dea55c88a6bae7b29a97a1b0d788c66",
+ "rows": 10740,
+ "students": 2538,
+ "train_n": 9432,
+ "eval_n": 1308,
+ "eval_students": 1308,
+ "versions": {
+  "python": "3.11.9",
+  "numpy": "2.3.3",
+  "pandas": "2.3.2",
+  "scipy": "1.16.2",
+  "sklearn": "1.7.2",
+  "xgboost": "3.2.0"
+ }
+}

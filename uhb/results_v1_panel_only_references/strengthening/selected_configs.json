@@ -1,0 +1,90 @@
+[
+  {
+    "family": "Ridge",
+    "scenario": "B",
+    "alpha": 1000,
+    "tag": "Ridge_B_1000",
+    "inner_rmse": 0.9305930000057783,
+    "outer": 2232
+  },
+  {
+    "family": "XGBoost",
+    "scenario": "B",
+    "config": {
+      "tag": "shallow2",
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "reg_lambda": 10,
+      "min_child_weight": 10
+    },
+    "tag": "XGBoost_B_shallow2",
+    "inner_rmse": 0.9136516840084304,
+    "outer": 2232
+  },
+  {
+    "family": "Ridge",
+    "scenario": "B",
+    "alpha": 1000,
+    "tag": "Ridge_B_1000",
+    "inner_rmse": 0.8782700883316052,
+    "outer": 2235
+  },
+  {
+    "family": "XGBoost",
+    "scenario": "B",
+    "config": {
+      "tag": "shallow2",
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "reg_lambda": 10,
+      "min_child_weight": 10
+    },
+    "tag": "XGBoost_B_shallow2",
+    "inner_rmse": 0.8563133181346105,
+    "outer": 2235
+  },
+  {
+    "family": "Ridge",
+    "scenario": "A",
+    "alpha": 100,
+    "tag": "Ridge_A_100",
+    "inner_rmse": 0.7605629044695009,
+    "outer": 2241
+  },
+  {
+    "family": "XGBoost",
+    "scenario": "B",
+    "config": {
+      "tag": "shallow2",
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "reg_lambda": 10,
+      "min_child_weight": 10
+    },
+    "tag": "XGBoost_B_shallow2",
+    "inner_rmse": 0.7719627699960859,
+    "outer": 2241
+  },
+  {
+    "family": "Ridge",
+    "scenario": "B",
+    "alpha": 1000,
+    "tag": "Ridge_B_1000",
+    "inner_rmse": 0.768956697226346,
+    "outer": 2242
+  },
+  {
+    "family": "XGBoost",
+    "scenario": "B",
+    "config": {
+      "tag": "shallow2",
+      "max_depth": 2,
+      "learning_rate": 0.05,
+      "reg_lambda": 10,
+      "min_child_weight": 10
+    },
+    "tag": "XGBoost_B_shallow2",
+    "inner_rmse": 0.7781538882716199,
+    "outer": 2242
+  }
+]
