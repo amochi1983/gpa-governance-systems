@@ -16,7 +16,6 @@ No individual-level record, student identifier or student-linked prediction is i
 | `uhb/results_v1_panel_only_references/` | First run, in which the historical references were computed within the target panel only; kept to document the declared protocol deviation. |
 | `oulad/` | OULAD assessment-score analysis: dated protocols, scripts and aggregate results. |
 | `figures/` | Figures 1-5 and the script that plots them from the result tables. |
-| `manuscript/main.tex` | Manuscript source (MDPI *Systems* LaTeX template; the template class files are available from MDPI). |
 
 ## Data
 
@@ -39,7 +38,7 @@ UHB (requires the authorized workbook):
 python uhb/code/build_panel.py PATH/TO/workbook.xlsx data/panel.csv
 python uhb/code/run_uhb_authorized.py data/panel.csv uhb/results
 python uhb/code/make_latex_blocks.py uhb/results latex_blocks
-python uhb/code/check_text_numbers.py uhb/results manuscript/main.tex
+python uhb/code/check_text_numbers.py uhb/results PATH/TO/manuscript.tex
 ```
 
 OULAD (public data placed in `data/oulad`):
@@ -54,7 +53,7 @@ OULAD_RAW_DIR=data/oulad python oulad/strengthening/analysis/independent_provena
 Figures:
 
 ```
-python figures/make_figures_mdpi.py uhb/results oulad/strengthening/results figures
+python figures/make_figures.py uhb/results oulad/strengthening/results figures
 ```
 
 Random seeds are fixed (42, 20261024, 100-109, 200-204). Local caches (`cache/`, `*.pkl`) contain row-level predictions and must not be committed.
